@@ -9,8 +9,8 @@ __pycache__/
 
 db.sqlite3
 
-.env
 
-.vscode/
 
 */migrations/__pycache__/
+config.bat
+node_modules
