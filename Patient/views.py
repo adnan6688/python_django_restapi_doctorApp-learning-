@@ -3,18 +3,13 @@ from rest_framework.views import APIView
 from .serializers import patientSerializer
 from rest_framework.response import Response
 from .models import Patient
+from django.shortcuts import get_object_or_404
 # Create your views here.
 
 
 class PatientView(APIView):
 
     def post(self , request) : 
-
-        # print(request.data)
-        # ckPatient = Patient.objects.get(name=request.data['name'])
-
-        # if ckPatient : 
-        #     return Response({"message" : "This Doctor alreaqdy exits"})
         serializer = patientSerializer(data=request.data)
 
         if(serializer.is_valid()):
@@ -23,9 +18,23 @@ class PatientView(APIView):
         return Response(serializer.errors)
 
 
-    def get(self,request):
-        patients = Patient.objects.all()
-        serializer = patientSerializer(patients , many=True)
-        return Response(serializer.data)
 
-    
+    def get(self,request,pk=None):
+        if pk:
+            patient = get_object_or_404(Patient, id=pk)
+            serailzer = patientSerializer(patient)
+            return Response(serailzer.data)
+        patients = Patient.objects.all()
+        serailzer = patientSerializer(patients , many=True)
+        return Response(serailzer.data)
+
+
+
+    def put(self,request , pk=None):
+        patient = get_object_or_404(Patient , id=pk)
+
+        serailzer = patientSerializer(patient,data=request.data)
+        if serailzer.is_valid():
+            serailzer.save()
+            return Response(serailzer.data)
+        return Response(serailzer.errors,status=400)
